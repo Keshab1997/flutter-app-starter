@@ -1,14 +1,10 @@
-import 'package:app_pulse_kit/app_pulse_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_app_starter/app_config.dart';
 import 'package:flutter_app_starter/main.dart';
 import 'package:flutter_app_starter/services/app_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:smart_crash_diagnostics_kit/smart_crash_diagnostics_kit.dart';
-import 'package:smart_legal_consent_kit/smart_legal_consent_kit.dart';
-import 'package:smart_onboarding_kit/smart_onboarding_kit.dart';
-import 'package:smart_review_feedback/smart_review_feedback.dart';
+import 'package:smart_core/smart_core.dart';
 
 void main() {
   setUp(() {

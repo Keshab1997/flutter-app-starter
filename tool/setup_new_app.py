@@ -8,6 +8,11 @@ companion `Keshab1997` Flutter kits (dependencies, AndroidManifest permissions,
 R8 keep rules, remote kill-switches), and generates brand-colored Android & Web
 launcher icons using stdlib Python only.
 
+The 8 pre-wired core kits arrive as ONE dependency — the `smart_core` umbrella
+(`git: https://github.com/Keshab1997/smart_kits_lab.git`, `path: smart_core`) —
+not as 8 individual kit git-deps. Optional `--kits` / `--preset` kits are still
+added individually on top, exactly as before.
+
 Usage:
     python3 tool/setup_new_app.py \
       --name "Khoroch Pro" \
@@ -52,7 +57,14 @@ COLOR_PRESETS: dict[str, str] = {
     "slate": "#334155",
 }
 
-# Pre-wired zero-native-plugin kits already inside flutter-app-starter:
+# The pre-wired zero-native-plugin kit set now ships as ONE umbrella package
+# (`smart_core`) instead of 8 individual git deps. Every new app gets a single
+# git+path dependency and a single `package:smart_core/smart_core.dart` import.
+UMBRELLA_PKG = "smart_core"
+UMBRELLA_GIT_URL = "https://github.com/Keshab1997/smart_kits_lab.git"
+UMBRELLA_GIT_PATH = "smart_core"
+
+# Kits re-exported by the umbrella (documented in the generated app README):
 DEFAULT_CORE_KITS: list[tuple[str, str]] = [
     ("app_pulse_kit", "Remote soft/force updates, maintenance, notices & flags"),
     ("smart_review_feedback", "4-5★ Play Store review gate & 1-3★ feedback sheet"),
@@ -562,6 +574,27 @@ https://github.com/{repo}
     (root / "PRIVACY_POLICY.md").write_text(content, encoding="utf-8")
 
 
+def _drop_pubspec_dep(text: str, pkg: str) -> str:
+    """Removes a top-level `pkg:` block (with its indented continuation lines)."""
+    lines = text.splitlines(keepends=True)
+    out: list[str] = []
+    skipping = False
+    for line in lines:
+        if not skipping and line.rstrip("\n") == f"  {pkg}:":
+            skipping = True
+            continue
+        if skipping:
+            if line.startswith("    "):
+                continue
+            skipping = False
+            if not line.strip():
+                # keep the blank separator that followed the removed block
+                out.append(line)
+                continue
+        out.append(line)
+    return "".join(out)
+
+
 def write_starter_readme(
     root: Path,
     app_name: str,
@@ -573,6 +606,11 @@ def write_starter_readme(
     kit_bullets = [
         f"- **`{pkg}`** — {desc}" for pkg, desc in DEFAULT_CORE_KITS
     ]
+    core_intro = (
+        f"All eight core kits below arrive through the one `{UMBRELLA_PKG}` "
+        "umbrella dependency, so `lib/` only ever needs "
+        "`import 'package:smart_core/smart_core.dart';`.\n"
+    )
     for slug in selected_kits:
         pkg, desc = OPTIONAL_KITS[slug]
         kit_bullets.append(f"- **`{pkg}`** — {desc}")
@@ -598,6 +636,7 @@ python3 tool/local_screenshots.py --shot home,settings
 
 ## Included Flutter Kits
 
+{core_intro}
 {kits_md}
 
 ## Remote config (`app_pulse_kit`)
@@ -766,6 +805,21 @@ def main(argv: list[str] | None = None) -> int:
         txt = pubspec.read_text(encoding="utf-8")
         txt = re.sub(r"^name:\s*.*$", f"name: {dart_pkg}", txt, count=1, flags=re.M)
         txt = re.sub(r"^description:\s*.*$", f"description: {description}", txt, count=1, flags=re.M)
+        # The umbrella (`smart_core`) is the single pre-wired kit dependency.
+        # Templates created before the migration may still carry the 8 legacy
+        # individual kit git-deps — strip them so the app is born umbrella-only.
+        for legacy_pkg, _ in DEFAULT_CORE_KITS:
+            txt = _drop_pubspec_dep(txt, legacy_pkg)
+        if f"  {UMBRELLA_PKG}:" not in txt:
+            txt = txt.replace(
+                "  shared_preferences: ",
+                f"  {UMBRELLA_PKG}:\n"
+                "    git:\n"
+                f"      url: {UMBRELLA_GIT_URL}\n"
+                f"      path: {UMBRELLA_GIT_PATH}\n"
+                "  shared_preferences: ",
+                1,
+            )
         extra_blocks: list[str] = []
         for slug in selected_kits:
             pkg_name, _ = OPTIONAL_KITS[slug]

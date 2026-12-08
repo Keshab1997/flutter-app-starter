@@ -14,7 +14,7 @@
    - **Default Language:** `en` or `bn`
    - **Brand Color:** `indigo` / `teal` / `emerald` / `amber` / `rose` / `violet` / `slate`
    - **App Preset (`app_preset`):**
-     - `standard` *(default — 8 zero-plugin core kits pre-wired)*
+     - `standard` *(default — the 8 zero-plugin core kits pre-wired via the single `smart_core` umbrella)*
      - `universal_ux` *(+ `updater`, `state_views`, `form_inputs`, `search_filter`, `permissions`, `help_faq`)*
      - `finance_vault` *(+ `updater`, `lock`, `pdf`, `upi`, `charts`, `csv_wa`, `notify`, `state_views`, `form_inputs`, `search_filter`, `help_faq`)*
      - `scanner_ai` *(+ `updater`, `ai`, `ai_chat`, `ocr`, `image_prep`, `pdf`, `permissions`, `state_views`, `search_filter`, `help_faq`)*
@@ -44,7 +44,23 @@ python3 tool/setup_new_app.py \
 
 ## Pre-wired Zero-Plugin Core Kits (Always Included — 100% Web & Test Safe)
 
-| Package | What's Ready Out of the Box |
+All eight arrive through **one** dependency — the [`smart_core`](https://github.com/Keshab1997/smart_kits_lab) umbrella — so `lib/` only ever needs:
+
+```dart
+import 'package:smart_core/smart_core.dart';
+```
+
+```yaml
+dependencies:
+  smart_core:
+    git:
+      url: https://github.com/Keshab1997/smart_kits_lab.git
+      path: smart_core
+```
+
+No 8-line kit block in `pubspec.yaml`, no per-kit import soup in every screen. Optional `--kits` / `--preset` kits (below) are still added individually on top of the umbrella.
+
+| Kit (re-exported by `smart_core`) | What's Ready Out of the Box |
 |---|---|
 | [`app_pulse_kit`](https://github.com/Keshab1997/app_pulse_kit) | Remote soft/force updates, maintenance screen, notice banner, flags & 5-tap `PulseDebugSheet` |
 | [`smart_review_feedback`](https://github.com/Keshab1997/smart_review_feedback) | 4–5★ Store Review routing & 1–3★ feedback sheet (EN + বাংলা) |

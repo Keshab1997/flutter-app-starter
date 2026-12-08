@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:local_vault_backup/local_vault_backup.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:smart_core/smart_core.dart';
 
 import '../app_config.dart';
 

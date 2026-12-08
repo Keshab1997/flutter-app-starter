@@ -1,10 +1,9 @@
-import 'package:app_pulse_kit/app_pulse_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_app_starter/screens/home_screen.dart';
 import 'package:flutter_app_starter/screens/settings_screen.dart';
 import 'package:flutter_app_starter/services/app_preferences.dart';
 import 'package:flutter_app_starter/theme/app_theme.dart';
-import 'package:smart_review_feedback/smart_review_feedback.dart';
+import 'package:smart_core/smart_core.dart';
 
 import 'shot_framework.dart';
 

@@ -10,31 +10,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  app_pulse_kit:
-    git:
-      url: https://github.com/Keshab1997/app_pulse_kit.git
-  bangla_kit:
-    git:
-      url: https://github.com/Keshab1997/bangla_kit.git
-  local_vault_backup:
-    git:
-      url: https://github.com/Keshab1997/local_vault_backup.git
   shared_preferences: ^2.2.2
-  smart_crash_diagnostics_kit:
+  smart_core:
     git:
-      url: https://github.com/Keshab1997/smart_crash_diagnostics_kit.git
-  smart_legal_consent_kit:
-    git:
-      url: https://github.com/Keshab1997/smart_legal_consent_kit.git
-  smart_onboarding_kit:
-    git:
-      url: https://github.com/Keshab1997/smart_onboarding_kit.git
-  smart_review_feedback:
-    git:
-      url: https://github.com/Keshab1997/smart_review_feedback.git
-  smart_share_card:
-    git:
-      url: https://github.com/Keshab1997/smart_share_card.git
+      url: https://github.com/Keshab1997/smart_kits_lab.git
+      path: smart_core
 
 dev_dependencies:
   flutter_test:

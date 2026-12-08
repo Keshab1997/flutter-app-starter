@@ -1,16 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:app_pulse_kit/app_pulse_kit.dart';
-import 'package:bangla_kit/bangla_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:local_vault_backup/local_vault_backup.dart';
-import 'package:smart_crash_diagnostics_kit/smart_crash_diagnostics_kit.dart';
-import 'package:smart_legal_consent_kit/smart_legal_consent_kit.dart';
-import 'package:smart_onboarding_kit/smart_onboarding_kit.dart';
-import 'package:smart_review_feedback/smart_review_feedback.dart';
-import 'package:smart_share_card/smart_share_card.dart';
+import 'package:smart_core/smart_core.dart';
 
 import '../app_config.dart';
 import '../main.dart';
