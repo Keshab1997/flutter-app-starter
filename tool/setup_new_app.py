@@ -723,7 +723,45 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Allow running even when --repo is the template repo itself (tests only)",
     )
+    ap.add_argument(
+        "--local",
+        nargs="?",
+        const=".",
+        default=None,
+        metavar="DIR",
+        help=(
+            "Offline/dry mode: copy the template into DIR and configure THAT copy "
+            "(implies --allow-template-repo). Never creates a GitHub repo and never "
+            "pushes anything — used by tool/setup_smoke.py."
+        ),
+    )
     args = ap.parse_args(argv)
+
+    local_stage: Path | None = None
+    if args.local is not None:
+        # --local: stage a pristine copy of the template and configure the copy.
+        # Pure local filesystem work — no GitHub API, no git remote, no push.
+        allow_template_repo_flag = True
+        stage = Path(args.local).resolve()
+        source = Path(args.root).resolve()
+        if stage == source or source in stage.parents:
+            print(
+                "setup_new_app: ERROR: --local DIR must be outside the template root",
+                file=sys.stderr,
+            )
+            return 2
+        ignore = shutil.ignore_patterns(
+            ".git", ".dart_tool", "build", "*.iml", ".idea", ".gradle", "Pods"
+        )
+        if stage.exists():
+            shutil.rmtree(stage)
+        shutil.copytree(source, stage, ignore=ignore)
+        local_stage = stage
+        args.root = str(stage)
+        args.allow_template_repo = True
+        print(f"setup_new_app: staged local copy at {stage} (offline, nothing pushed)")
+    else:
+        allow_template_repo_flag = args.allow_template_repo
 
     root = Path(args.root).resolve()
     app_name = args.name.strip()
@@ -739,7 +777,7 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
-    if repo.lower() == OLD_REPO.lower() and not args.allow_template_repo:
+    if repo.lower() == OLD_REPO.lower() and not allow_template_repo_flag:
         print(
             f"setup_new_app: REFUSED to mutate template repository {OLD_REPO}. "
             "Use 'Use this template' to create a new repository first.",

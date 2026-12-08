@@ -73,6 +73,34 @@ No 8-line kit block in `pubspec.yaml`, no per-kit import soup in every screen. O
 
 ---
 
+## Smoke check — prove the 1-click flow still wires correctly
+
+```bash
+# End-to-end: generate 2 presets offline, then pub get / analyze / test each
+python3 tool/setup_smoke.py
+
+# Wiring assertions only (~2s, no Flutter needed)
+python3 tool/setup_smoke.py --no-flutter
+
+# One preset, keep the generated apps for inspection
+python3 tool/setup_smoke.py --presets monetized_pro --keep
+```
+
+`tool/setup_smoke.py` runs the real `tool/setup_new_app.py` against throwaway
+local copies (never a GitHub repo, never a push) for `universal_ux` and
+`monetized_pro`, then asserts each generated app has **exactly one**
+`smart_core` git+path dep, **zero** legacy per-kit git-deps, the preset's
+optional kit deps alongside the umbrella, and a **single**
+`import 'package:smart_core/smart_core.dart';` per file — before running
+`flutter pub get` → `flutter analyze` → `test/widget_test.dart`.
+
+`setup_new_app.py` also takes `--local DIR` for the same offline flow by hand.
+The smoke needs ~4 GB RAM (a cold Dart compile of `smart_core` + 28 kits is
+heavy); on a smaller box it stops with an explicit `OOM` diagnosis instead of a
+misleading wiring failure.
+
+---
+
 ## Optional 1-Click Kits (`app_preset` / `extra_kits` / `--with-*`)
 
 | Key (`--kits`) | CLI Flag | Package | Auto-Configuration Applied by `setup_new_app.py` |
