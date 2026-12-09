@@ -25,3 +25,20 @@ jobs:
       code-coverage: true
       build-apk: false
       build-aab: false
+
+  # The heavy half of the setup smoke: generate one app per preset and run
+  # `flutter test` inside each. A local box (~2 GB RAM) OOM-kills the cold
+  # compile of smart_core + all kits, so this runs here where runners have
+  # ~7 GB. Wiring-only assertions (no compile) stay available locally via
+  # `python3 tool/setup_smoke.py --no-flutter`.
+  setup-smoke:
+    name: Setup smoke (generate + test both presets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate both presets and flutter-test the generated apps
+        run: python3 tool/setup_smoke.py
